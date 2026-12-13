@@ -1,13 +1,13 @@
 extends Resource
-class_name WeaponData
+class_name Weapon_Res
 
-# We use 'export' so these are saved in the .tres file
+
 export(int) var type
-export(String) var display_name
+export(String) var display
 export(int) var dmgType
-export(float) var turnrate
-export(int) var health
-export(String) var texture
+#export(float) var turnrate
+#export(int) var health
+export(Texture) var texture
 export(String) var desc
 export(float) var projSize
 export(int) var projNumber
@@ -21,9 +21,10 @@ export(int) var speed
 export(float) var lifetime
 export(int) var beamLength
 export(int) var beamWidth
-export(int) var steerForce
+export(int) var turn_rate_deg
 export(bool) var forPlayer
 export(int) var linearDevi
 export(float) var burstDelay
 export(float) var displaceTimer
 export(float) var displaceForce
+export(bool) var isPiercing

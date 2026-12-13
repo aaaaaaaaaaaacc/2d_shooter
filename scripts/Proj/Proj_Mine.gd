@@ -6,7 +6,7 @@ class_name Proj_Mine
 var timeRem:float = 6.5
 var originPoint:Vector2 = Vector2.ZERO
 var nextWayPoint:Vector2 = Vector2.ZERO
-var steerForce = 30
+var turn_rate_deg = 30
 var baseSpeed:int
 var state:int = 0 # idle, change pos, seek
 
@@ -75,11 +75,11 @@ func get_class():
 func seek(): 
 	var steer = Vector2.ZERO
 	var desired = (nextWayPoint - position).normalized() * speed
-	steer = (desired - velocity).normalized() * steerForce
+	steer = (desired - velocity).normalized() * turn_rate_deg
 	return steer
 
 #	var vector_to_target = (nextWayPoint - global_position).normalized() * speed
-#	var turn = (vector_to_target - velocity).normalized() * steerForce
+#	var turn = (vector_to_target - velocity).normalized() * turn_rate_deg
 #	return turn
 
 func _draw():
@@ -92,7 +92,7 @@ func _on_Seek_area_entered(area):
 	if isEnemy(area.owner.faction):
 		state = 2
 		speed = baseSpeed * 8
-		steerForce *= 2
+		turn_rate_deg *= 2
 		target = area.owner
 		$ColNodes/Seek/A.shape.radius *= 3
 		$ThrusterPlume/Particle2D.emitting = true
@@ -103,7 +103,7 @@ func _on_Seek_area_exited(area):
 	if area.owner == target:
 		state = 0
 		speed = baseSpeed
-		steerForce /= 2
+		turn_rate_deg /= 2
 		$ColNodes/Seek/A.shape.radius /= 3
 		$ThrusterPlume/Particle2D.emitting = false
 		update()

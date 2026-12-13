@@ -1,0 +1,29 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/weapon_res.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+type = 2
+display = "Super-Light Missile"
+dmgType = 0
+desc = "Drone_Missile"
+projSize = 0.6
+projNumber = 1
+deviation = 0
+burst = 1
+rof = 6.0
+minDmg = 4
+maxDmg = 6
+aoe = 20
+speed = 600
+lifetime = 6.0
+beamLength = 0
+beamWidth = 0
+turn_rate_deg = 40
+forPlayer = false
+linearDevi = 0.0
+burstDelay = 0.0
+displaceTimer = 0.0
+displaceForce = 0.0
+isPiercing = true

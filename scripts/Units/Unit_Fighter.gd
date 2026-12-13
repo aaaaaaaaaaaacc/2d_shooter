@@ -107,7 +107,7 @@ func process_movement(delta: float) -> void:
 
 	velocity = heading * _airspeed
 	accel = thrust_dir * enginePower
-	rotation = velocity.angle()	
+	rotation = velocity.angle()
 
 
 func _thrust_dir_world() -> Vector2:
@@ -238,7 +238,7 @@ func getPossibleWeapons(index):
 		1:
 			weapon = Globals.getWeaponBase("Light Missile");
 			weapon.fof = 12
-			weapon.steerForce *= 1.5
+			weapon.turn_rate_deg *= 1.5
 	weapon.makeInvisible()
 	return weapon
 	
@@ -493,6 +493,7 @@ func withdraw_condition(remDmg):
 			print("flee triggered")
 			return true
 	return false
+	
 func process_movement_drift(delta: float) -> void:
 	if maxSpeed <= 0.0:
 		return

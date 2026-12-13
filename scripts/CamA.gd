@@ -9,6 +9,7 @@ export var lead_distance: float = 0.65    # How much it peeks ahead (0.0 to 1.0)
 export var zoom_speed: float = 1.8      # How fast the zoom changes
 var min_lead_speed: float = 400
 var target
+const lead = false
 
 onready var noise = OpenSimplexNoise.new()
 
@@ -21,8 +22,6 @@ func _ready():
 	noise.seed = randi()
 	noise.period = 4
 	noise.octaves = 2
-	
-	target = Globals.PLAYER
 
 func add_trauma(amount):
 #	print("trauma: ", trauma)
@@ -33,6 +32,12 @@ func _physics_process(delta):
 	if trauma:
 		trauma = max(trauma - decay * delta, 0)
 		shake()
+#	return
+
+	if not lead:
+		global_position = target.global_position
+		return
+	
 		
 	var ship_vel = target.velocity
 	var current_speed = ship_vel.length()

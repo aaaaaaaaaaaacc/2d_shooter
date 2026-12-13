@@ -41,9 +41,10 @@ func do_init_mount():
 	
 func init_mount_debug_arcs():
 	if Globals.AIMDEBUG and faction != 0 and has_node("Weapon"):
+		var fof = $Weapon.fof
 		$DebugAim.visible = true
-		$DebugAim/Start.points[1] = Vector2(400, 0).rotated(deg2rad(init_turret_angle-maximum_rotation))
-		$DebugAim/End.points[1] = Vector2(400, 0).rotated(deg2rad(init_turret_angle+maximum_rotation))
+		$DebugAim/Start.points[1] = Vector2(400, 0).rotated(deg2rad(init_turret_angle-maximum_rotation - fof))
+		$DebugAim/End.points[1] = Vector2(400, 0).rotated(deg2rad(init_turret_angle+maximum_rotation + fof))
 
 func add_smoke_fx(node):
 	node.position = global_position - owner.global_position

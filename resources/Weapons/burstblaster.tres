@@ -1,0 +1,31 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://resources/weapon_res.gd" type="Script" id=1]
+[ext_resource path="res://textures/weapons/png/Burstblaster.png" type="Texture" id=2]
+
+[resource]
+script = ExtResource( 1 )
+type = 1
+display = "Burstblaster"
+dmgType = 0
+texture = ExtResource( 2 )
+desc = "One burst at a time"
+projSize = 1.0
+projNumber = 1
+deviation = 15
+burst = 5
+rof = 2.0
+minDmg = 4
+maxDmg = 5
+aoe = 0
+speed = 475
+lifetime = 2.0
+beamLength = 0
+beamWidth = 0
+turn_rate_deg = 0
+forPlayer = true
+linearDevi = 0.0
+burstDelay = 0.1
+displaceTimer = 0.0
+displaceForce = 0.0
+isPiercing = true

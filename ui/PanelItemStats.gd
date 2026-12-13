@@ -13,7 +13,7 @@ func addEntry(key, value):
 	var newEntry = get_node("VBox/VBox_Traits/Hbox").duplicate()
 	newEntry.show()
 	get_node("VBox/VBox_Traits/Hbox").get_parent().add_child(newEntry)
-	newEntry.name = str("row", str(key))
+	newEntry.name = str("row_", str(key))
 	newEntry.get_node("key").text = str(key)
 	
 #	print(key, " - ", value, " - ", typeof(value))

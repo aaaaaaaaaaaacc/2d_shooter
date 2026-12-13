@@ -1,0 +1,31 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://resources/weapon_res.gd" type="Script" id=1]
+[ext_resource path="res://textures/weapons/png/Micromissilelauncher.png" type="Texture" id=2]
+
+[resource]
+script = ExtResource( 1 )
+type = 2
+display = "Swarmlauncher"
+dmgType = 0
+texture = ExtResource( 2 )
+desc = "Cant evade this"
+projSize = 0.7
+projNumber = 6
+deviation = 13
+burst = 1
+rof = 1.5
+minDmg = 3
+maxDmg = 4
+aoe = 30
+speed = 600
+lifetime = 3.0
+beamLength = 0
+beamWidth = 0
+turn_rate_deg = 0
+forPlayer = true
+linearDevi = 0.0
+burstDelay = 0.0
+displaceTimer = 0.5
+displaceForce = 0.3
+isPiercing = true

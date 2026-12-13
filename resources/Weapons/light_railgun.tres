@@ -1,0 +1,29 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/weapon_res.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+type = 6
+display = "Light Railgun"
+dmgType = 0
+desc = "Heli_Rail"
+projSize = 1.2
+projNumber = 1
+deviation = 1
+burst = 1
+rof = 4.0
+minDmg = 8
+maxDmg = 11
+aoe = 0
+speed = 1800
+lifetime = 2.5
+beamLength = 0
+beamWidth = 0
+turn_rate_deg = 0
+forPlayer = false
+linearDevi = 0.0
+burstDelay = 0.0
+displaceTimer = 0.0
+displaceForce = 0.0
+isPiercing = true

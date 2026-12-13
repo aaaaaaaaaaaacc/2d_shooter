@@ -1,0 +1,31 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://resources/weapon_res.gd" type="Script" id=1]
+[ext_resource path="res://textures/weapons/png/Missilelauncher.png" type="Texture" id=2]
+
+[resource]
+script = ExtResource( 1 )
+type = 2
+display = "Missilelauncher"
+dmgType = 0
+texture = ExtResource( 2 )
+desc = "One missile at time"
+projSize = 0.9
+projNumber = 1
+deviation = 2
+burst = 1
+rof = 1.0
+minDmg = 10
+maxDmg = 13
+aoe = 40
+speed = 550
+lifetime = 5.0
+beamLength = 0
+beamWidth = 0
+turn_rate_deg = 0
+forPlayer = true
+linearDevi = 0.0
+burstDelay = 0.0
+displaceTimer = 1.0
+displaceForce = 0.1
+isPiercing = true

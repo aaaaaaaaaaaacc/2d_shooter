@@ -30,7 +30,7 @@ func set_state(new_state):
 		
 	prev_state = state
 	state = new_state
-	print("entering state: ", state)
+#	print("entering state: ", state)
 	
 	if prev_state != null:
 		_exit_state(prev_state, new_state)

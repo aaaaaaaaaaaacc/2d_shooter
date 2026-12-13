@@ -48,7 +48,7 @@ func init_ui():
 	if Globals.UI == null:
 		print("init_ui")
 		Globals.UI = load("res://ui/UI.tscn").instance()
-			
+		
 func init_map_scene():
 	print("init_map_scene")
 	Globals.MAP_SCENE = load("res://scenes/Map.tscn").instance()
@@ -113,6 +113,7 @@ func on_warp_out_end_level():
 	
 	Globals.curScene.get_node("Player_Pos").remove_child(Globals.PLAYER)
 	Globals.UI.get_node("Pause_details/MC/VBC/PC/HBC2/GFX_settings").disconnectResolutionChange()
+	Globals.UI.get_node("Pause_details/MC/VBC/PC/HBC2/GFX_settings").disconnectZoomChange()
 	
 	Globals.UI.reset_ui_ai_debug_list()
 	Globals.curScene.remove_child(Globals.UI)

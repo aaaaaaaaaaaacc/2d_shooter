@@ -103,6 +103,7 @@ var handler_mission
 var handler_map
 
 var curScene:Base_Level
+var camera:Camera2D = null
 
 var ENEMYAI =  load("res://scenes/EnemyList.tscn")
 
@@ -219,11 +220,42 @@ func toggle_gravity():
 		Globals.BASEGRAVITY = Vector2.ZERO
 	else:
 		Globals.handler_mission.mission_node.mission_class.logic.set_level_gravity()
+		
+func set_camera_to(_target:Base_Entity):
+	camera.position = _target.position
+	camera.target = PLAYER
 	
 func set_resolution():
 	get_tree().set_screen_stretch(SceneTree.STRETCH_MODE_2D, SceneTree.STRETCH_ASPECT_EXPAND, Globals.SCREEN)
 	Globals.GAMESCREEN.get_node("Menu_BG").rect_min_size = Globals.SCREEN
+
+func _on_resolutionChange():
+	print("Global _on_resolutionChange")
+	get_tree().set_screen_stretch(SceneTree.STRETCH_MODE_2D, SceneTree.STRETCH_ASPECT_EXPAND, Globals.SCREEN)
+	UI.get_node("Place/TopleftRighter/Difficulty/Vbox/Res/b").text = str(Globals.SCREEN)
+#	UI.get_node("Place/TopleftRighter/Difficulty/Vbox/Zoom/b").text = str("%.2f" % Globals.ZOOM.x)
+		
+func do_zoom(end_zoom, time):
+#	return
+	var dur = time * Globals.mod
+	curScene.get_node("Refs/Zoom_Tweener").interpolate_property(camera, "zoom",
+		Globals.ZOOM, end_zoom, dur,
+		Tween.TRANS_QUAD, Tween.EASE_IN_OUT)
+	curScene.get_node("Refs/Zoom_Tweener").start()
+	curScene.get_node("Refs/Zoom_Tweener").connect("tween_all_completed", self, "set_zoom", [end_zoom])
 	
+func set_zoom(zoom: Vector2):
+	Globals.ZOOM = zoom
+#	UI.get_node("Place/TopleftRighter/Difficulty/Vbox/Zoom/b").text = str("%.2f" % Globals.ZOOM.x)
+	_on_zoom_change()
+#	UI.pause.gfx.check_zoom_sync()
+	
+func _on_zoom_change():
+#	print("Global _on_zoom_change")
+	Globals.curScene.get_node("CamA").zoom = Globals.ZOOM
+	UI.get_node("Place/TopleftRighter/Difficulty/Vbox/Zoom/b").text = str("%.2f" % Globals.ZOOM.x)
+	UI.pause.gfx.check_zoom_sync()
+
 func loadSprites(path, target):
 #	print("loadWeaponSprites")
 #	var path = )
@@ -351,7 +383,18 @@ func getPointInDir(dist, angle, origin):
 	var y = round(origin.y + dist * sin(angle* PI / 180));
 	return Vector2(x, y)
 
-func getWeaponBase(display):
+func getWeaponBase(display:String):
+	
+	display = display.to_lower()
+	display = display.replace(" ", "_")
+	var string = ""
+
+	if display.left(4) == "res:":
+		string = display
+	else:
+		string = str("res://resources/Weapons/", display, ".tres")
+	var weapon_data = load(string)
+	return constructWeapon(weapon_data)
 	for n in weaponTemplates:
 		if n.display == display:
 			return constructWeapon(n.duplicate(true))
@@ -366,10 +409,10 @@ func getRandomBaseWeaponByType(type):
 	
 	return constructWeapon(pick.duplicate(true))
 	
-func constructWeapon(data):
+func constructWeapon(weapon_data):
 #	print("constructWeapon")
 	var weapon;
-	match data.type:
+	match weapon_data.type:
 		1:
 			weapon = Globals.weapon_proj.instance()
 		2:
@@ -385,7 +428,7 @@ func constructWeapon(data):
 		8:
 			weapon = Globals.weapon_melee.instance()
 		
-	weapon.constructWpn(data)
+	weapon.constructWpn(weapon_data)
 #	weapon.desc = data.desc
 #	print(weapon.get_node("Sprites/Main").scale)
 	return weapon
@@ -411,7 +454,7 @@ func get_type_from_csv(name, value):
 		"lifetime": return float(value)
 		"beamLength": return int(value)
 		"beamWidth": return int(value)
-		"steerForce": return int(value)
+		"turn_rate_deg": return float(value)
 		"forPlayer": return int(value)
 		"linearDevi": return int(value)
 		"burstDelay": return float(value)
@@ -607,27 +650,6 @@ func add_shockwave_at(pos):
 	
 func getRawDamage(minDmg, maxDmg, multi):
 	return round(rng.randi_range(minDmg, maxDmg) * multi)
-	
-#func init_resolution():
-#
-#	var index:int = -1
-#	for option in Globals.reso_options:
-#		index += 1
-#		var string = str(option.x, " x ", option.y)
-#		UI.pause.res.add_item(string)
-#		if Globals.SCREEN == option:
-#			UI.pause.res.selected = index
-#
-#	index = -1
-#	for i in Globals.zoom_options:
-#		index += 1
-#		UI.pause.zoom.add_item(str(i))
-#		if Globals.ZOOM == Vector2(i, i):
-#			UI.pause.zoom.selected = i
-#
-#	UI.pause._on_Resolution_item_selected(UI.pause.res.selected)
-#	UI.pause._on_Zoom_item_selected(UI.pause.zoom.selected)
-#	curScene._on_resolutionChange()
 	
 func add_unit_to_scene(unit, faction:int):
 	var nodePath:String

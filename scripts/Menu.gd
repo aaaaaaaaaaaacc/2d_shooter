@@ -6,6 +6,9 @@ extends Node
 
 func _ready():
 	Globals.MAIN_MENU = self
+	if Globals.UI == null:
+		print("init_ui")
+		Globals.UI = load("res://ui/UI.tscn").instance()
 	fill_mission_pulldown()
 	
 func fill_mission_pulldown():

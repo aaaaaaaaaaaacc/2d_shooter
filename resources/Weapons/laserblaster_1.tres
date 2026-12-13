@@ -1,0 +1,31 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://resources/weapon_res.gd" type="Script" id=1]
+[ext_resource path="res://textures/weapons/png/Laserblaster.png" type="Texture" id=2]
+
+[resource]
+script = ExtResource( 1 )
+type = 4
+display = "Laserblaster_1"
+dmgType = 0
+texture = ExtResource( 2 )
+desc = "Close up zap"
+projSize = 1.0
+projNumber = 3
+deviation = 15
+burst = 1
+rof = 0.3
+minDmg = 4
+maxDmg = 5
+aoe = 0
+speed = 0
+lifetime = 1.0
+beamLength = 350
+beamWidth = 6
+turn_rate_deg = 0
+forPlayer = true
+linearDevi = 1.0
+burstDelay = 0.0
+displaceTimer = 0.0
+displaceForce = 0.0
+isPiercing = false

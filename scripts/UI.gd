@@ -21,11 +21,16 @@ func _ready():
 	text_tween.connect("tween_all_completed", self, "empty_main_text")
 	
 	connect_difficulty_ui()
+	initial_resolution_zoom()
 	init_poi_handler()
 	add_player_debug_panel()
 	addKeyForItem()
 	
 	reset_mission_sub_ui()
+	
+func initial_resolution_zoom():
+	$Place/TopleftRighter/Difficulty/Vbox/Res/b.text = str(Globals.SCREEN)
+	$Place/TopleftRighter/Difficulty/Vbox/Zoom/b.text = str(Globals.ZOOM)
 	
 func _process(delta):
 	fps.text = String(Engine.get_frames_per_second())
@@ -74,18 +79,10 @@ func init_pause_menu():
 	$Pause_details.do_init()
 
 func connect_difficulty_ui():
-#signal diffi_updated
-#signal wave_updated
-#
-#		player.connect("update_player_health", get_node("UI"), "_on_update_player_health")
-#		player.connect("update_player_materials", get_node("UI"), "_on_update_player_materials")
+	
 	empty_main_text()
 	Globals.handler_spawner.connect("wave_updated", self, "_on_wave_updated")
 	Globals.handler_spawner.connect("diffi_updated", self, "_on_diffi_updated")
-	
-#	$Center/Difficulty_Text/Label
-#	$Place/TopleftRighter/Difficulty/Vbox/Diff/b
-#	$Place/TopleftRighter/Difficulty/Vbox/Wave/b
 
 func _on_wave_updated(cur, max_str):
 	$Place/TopleftRighter/Difficulty/Vbox/Wave/b.text = str(cur," / ",max_str)
@@ -135,7 +132,7 @@ func resetMissionUI():
 
 func _on_update_player_health(health, maxHealth):
 #	print("_on_update_player_health ", Engine.get_idle_frames())
-	shipstats.get_node("VBox/VBox_Traits/rowHealth/value").text = str(health)
+	shipstats.get_node("VBox/VBox_Traits/row_Health/value").text = str(health)
 #	shipstats.get_node("VBox/VBox_Traits/rowShield/value").text = str(shield)
 	
 #	$Bars/Panel/VBox/CC2/VBox/Shield.max_value = maxShield
@@ -149,7 +146,7 @@ func _on_update_player_health(health, maxHealth):
 	
 func _on_updateShield_UI_Nodes(shield, maxShield):
 #	print("_on_updateShield_UI_Nodes")
-	shipstats.get_node("VBox/VBox_Traits/rowShield/value").text = str(shield)
+	shipstats.get_node("VBox/VBox_Traits/row_Shield/value").text = str(shield)
 	$Bars/Panel/VBox/CC_HealthShield/VBox/Bar_Shield.value = shield
 	$Bars/Panel/VBox/CC_HealthShield/VBox/Bar_Shield.max_value = maxShield
 	$Bars/Panel/VBox/CC_HealthShield/VBox/Bar_Shield/Value.text = str(shield, " / ", maxShield)
@@ -162,19 +159,19 @@ func updateBoostChargeProps():
 	$Bars/Panel/VBox/CC_Boost/Bar_Boost.max_value = player.boost_max_charge
 	$Bars/Panel/VBox/CC_Boost/Bar_Boost.value = player.boost_charge
 	
-	$Bars/Panel/VBox/CC_SideBoost/Bar_SideBoost.max_value = player.maxSideThrustDuration*100
-	$Bars/Panel/VBox/CC_SideBoost/Bar_SideBoost.value = player.sideThrustDuration*100
+#	$Bars/Panel/VBox/CC_SideBoost/Bar_SideBoost.max_value = player.maxSideThrustDuration*100
+#	$Bars/Panel/VBox/CC_SideBoost/Bar_SideBoost.value = player.sideThrustDuration*100
 	
 func updateBoostChargeBar(a, b):
-#	print(a,"/",b)
+#	print("updateBoostChargeBar: ", Engine.get_idle_frames())
 	$Bars/Panel/VBox/CC_Boost/Bar_Boost.value = player.boost_charge
 	$Bars/Panel/VBox/CC_Boost/Bar_Boost/Value.text = str(round(player.boost_charge), " / ", player.boost_max_charge)
-	$Bars/Panel/VBox/CC_SideBoost/Bar_SideBoost.value = player.sideThrustDuration*100
-	$Bars/Panel/VBox/CC_SideBoost/Bar_SideBoost/Value.text = str(("%.2f" % player.sideThrustDuration), " / ", ("%.2f" % player.maxSideThrustDuration))
+#	$Bars/Panel/VBox/CC_SideBoost/Bar_SideBoost.value = player.sideThrustDuration*100
+#	$Bars/Panel/VBox/CC_SideBoost/Bar_SideBoost/Value.text = str(("%.2f" % player.sideThrustDuration), " / ", ("%.2f" % player.maxSideThrustDuration))
 	
 func _on_update_player_materials(materials):
 #	$Place/Bottomright/PlayerStats/VBox/VBox_Traits.get_child(3).get_node("value").text = str(materials)
-	$Place/Bottomright/PlayerStats/VBox/VBox_Traits.get_node("rowMaterials").get_node("value").text = str(materials)
+	$Place/Bottomright/PlayerStats/VBox/VBox_Traits.get_node("row_Materials").get_node("value").text = str(materials)
 
 func add_player_debug_panel():
 	shipstats = load("res://ui/PlayerStats.tscn").instance()
@@ -182,8 +179,8 @@ func add_player_debug_panel():
 	
 	$Place/Bottomright.add_child(shipstats)
 	
-	var keys = ["Health", "Materials", "Accel", "Velocity", "Boost", "BoostCharge", "Position", "Rotation", "ShiftCooldown", "ShiftDuration"]
-	var values = ["maxHealth", "materials", "accel", "velocity", "boosting", "boost_charge", "position", "rotation_degrees", "shiftCooldown", "shiftDuration"]
+	var keys = ["Health", "Materials", "Accel", "Max", "Drag", "Velocity", "Boost", "BoostCharge", "Position", "Rotation", "ShiftCooldown", "ShiftDuration"]
+	var values = ["maxHealth", "materials", "thrust_accel", "max_speed", "drag_coefficient", "velocity", "boosting", "boost_charge", "position", "rotation_degrees", "shift_cooldown", "shift_duration"]
 
 	for n in len(keys):
 		shipstats.addEntry(keys[n], player[values[n]])

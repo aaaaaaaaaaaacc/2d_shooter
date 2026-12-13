@@ -13,6 +13,7 @@ var chosen_dir = Vector2.ZERO
 var avoidValues = []
 const MOVE_DIR_EPS: float = 0.0001
 const STEER_UPDATE_DELTA = 0.1
+var drag_per_second:float = 0.01
 
 var num_rays:int
 var look_ahead:int
@@ -103,12 +104,14 @@ func initAvoidValues():
 	pass
 	
 func addSightCollision():
-	
+	print("__addSightCollision: ", self.display)
 	var maxSight:int = 0
 	
 	for mount in $Mounts.get_children():
 		if mount.has_node("Weapon"):
-			maxSight = max(maxSight, mount.get_node("Weapon").getMaxRange())
+			var wpnMaxRange = mount.get_node("Weapon").getMaxRange()
+			print(mount.get_node("Weapon").display, " maxRange: ", wpnMaxRange)
+			maxSight = max(maxSight, wpnMaxRange)
 #	print(self.display, " ", maxSight, " maxSight")
 	if not has_node("Sight"): 
 		return
@@ -279,15 +282,10 @@ func _physics_process(_delta):
 	
 	velocity += gravity_vec * _delta
 	position += extForces * _delta
-#	position += gravity_vec * _delta
 	position += velocity * _delta
 	setUnitFacing()
 
-#	accel *= 0.99
-	velocity *= .99
-	
-#	if moveTarget == null:
-#		accel *= .99
+	#velocity -= velocity*(0.01 * _delta)
 
 	if extForces:
 		if extForces.length() < 4:
@@ -889,7 +887,7 @@ func set_new_target():
 		state_m.set_state(state_m.states.close)
 
 func _on_Sight_area_entered(area):
-	print("_on_Sight_area_entered ", self.display, ", target: ", area.owner.display)
+#	print("_on_Sight_area_entered ", self.display, ", target: ", area.owner.display)
 	if area.owner.isObstacle or self == area.owner or self.faction == area.owner.faction:
 		return
 	for n in targetsArr:

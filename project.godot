@@ -519,11 +519,6 @@ _global_script_classes=[ {
 "language": "GDScript",
 "path": "res://sm/Fighter_Veteran_SM.gd"
 }, {
-"base": "Resource",
-"class": "WeaponData",
-"language": "GDScript",
-"path": "res://scripts/weapon_data.gd"
-}, {
 "base": "Weapon_Shell",
 "class": "Weapon_AoE",
 "language": "GDScript",
@@ -558,6 +553,11 @@ _global_script_classes=[ {
 "class": "Weapon_Rail",
 "language": "GDScript",
 "path": "res://scripts/Weapon_Rail.gd"
+}, {
+"base": "Resource",
+"class": "Weapon_Res",
+"language": "GDScript",
+"path": "res://resources/weapon_res.gd"
 }, {
 "base": "Weapon_Base",
 "class": "Weapon_Shell",
@@ -692,7 +692,6 @@ _global_script_class_icons={
 "Unit_Test": "",
 "Unit_Test_SM": "",
 "VeteranFighter_SM": "",
-"WeaponData": "",
 "Weapon_AoE": "",
 "Weapon_Base": "",
 "Weapon_Beam": "",
@@ -700,6 +699,7 @@ _global_script_class_icons={
 "Weapon_Missile": "",
 "Weapon_Proj": "",
 "Weapon_Rail": "",
+"Weapon_Res": "",
 "Weapon_Shell": "",
 "Weapon_Shield_Base": "",
 "Weapon_Shield_Dir": "",

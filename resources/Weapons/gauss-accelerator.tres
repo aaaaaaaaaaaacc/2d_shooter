@@ -1,0 +1,31 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://resources/weapon_res.gd" type="Script" id=1]
+[ext_resource path="res://textures/weapons/png/GaussAccelerator.png" type="Texture" id=2]
+
+[resource]
+script = ExtResource( 1 )
+type = 6
+display = "Gauss-Accelerator"
+dmgType = 0
+texture = ExtResource( 2 )
+desc = "Aim for the eyes"
+projSize = 1.2
+projNumber = 1
+deviation = 1
+burst = 1
+rof = 1.5
+minDmg = 13
+maxDmg = 18
+aoe = 0
+speed = 800
+lifetime = 2.5
+beamLength = 0
+beamWidth = 0
+turn_rate_deg = 0
+forPlayer = true
+linearDevi = 0.0
+burstDelay = 0.0
+displaceTimer = 0.0
+displaceForce = 0.0
+isPiercing = true

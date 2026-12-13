@@ -277,7 +277,7 @@ tracks/5/keys = {
 }
 
 [sub_resource type="Animation" id=14]
-resource_name = "missile_type_activation"
+resource_name = "missile_tube_activation"
 length = 6.0
 tracks/0/type = "value"
 tracks/0/path = NodePath("Sprites/Missile_Bay/A:rotation_degrees")
@@ -605,6 +605,6 @@ shape = SubResource( 29 )
 [node name="AnimationPlayer" parent="." index="15"]
 anims/RESET = SubResource( 15 )
 anims/crash_powering_down = SubResource( 23 )
-anims/missile_type_activation = SubResource( 14 )
+anims/missile_tube_activation = SubResource( 14 )
 
 [editable path="ThrusterNodes/Aft"]

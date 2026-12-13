@@ -1,0 +1,29 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/weapon_res.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+type = 6
+display = "Player Rail"
+dmgType = 0
+desc = ""
+projSize = 1.0
+projNumber = 1
+deviation = 2
+burst = 3
+rof = 2.0
+minDmg = 8
+maxDmg = 11
+aoe = 0
+speed = 1200
+lifetime = 2.5
+beamLength = 0
+beamWidth = 0
+turn_rate_deg = 0
+forPlayer = true
+linearDevi = 0.0
+burstDelay = 0.3
+displaceTimer = 0.0
+displaceForce = 0.0
+isPiercing = true

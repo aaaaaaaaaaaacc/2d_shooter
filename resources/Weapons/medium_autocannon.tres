@@ -1,0 +1,29 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/weapon_res.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+type = 1
+display = "Medium Autocannon"
+dmgType = 0
+desc = ""
+projSize = 1.0
+projNumber = 1
+deviation = 3
+burst = 4
+rof = 2.0
+minDmg = 4
+maxDmg = 6
+aoe = 0
+speed = 450
+lifetime = 4.0
+beamLength = 0
+beamWidth = 0
+turn_rate_deg = 0
+forPlayer = false
+linearDevi = 0.0
+burstDelay = 0.2
+displaceTimer = 0.0
+displaceForce = 0.0
+isPiercing = true

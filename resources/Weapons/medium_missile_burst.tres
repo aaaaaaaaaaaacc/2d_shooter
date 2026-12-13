@@ -1,0 +1,29 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/weapon_res.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+type = 2
+display = "Medium Missile Burst"
+dmgType = 0
+desc = "Mobile_AA_Missile"
+projSize = 1.0
+projNumber = 3
+deviation = 6
+burst = 3
+rof = 8.0
+minDmg = 3
+maxDmg = 5
+aoe = 45
+speed = 700
+lifetime = 8.0
+beamLength = 0
+beamWidth = 0
+turn_rate_deg = 100
+forPlayer = false
+linearDevi = 0.0
+burstDelay = 1.0
+displaceTimer = 0.0
+displaceForce = 0.0
+isPiercing = true

@@ -11,7 +11,8 @@ func do_specific_unit_init():
 	$Mounts/Missiles.hide()
 	$Sprites/Missile_Lights.hide()
 	
-#	disable_missile_tubes()
+	disable_missile_tubes()
+#	enable_missile_tubes()
 	
 #	for n in $Mounts.get_children():
 #		n.get_node("Weapon").forcedDisabled = true
@@ -22,6 +23,10 @@ func do_specific_unit_init():
 		if mount.has_node("Weapon"):
 			if mount.get_node("Weapon").display == "Flak":
 				mount.add_health_bar(0.5)
+				
+func on_warp_in_done():
+	.on_warp_in_done()
+	enable_missile_tubes()
 
 func crash_step_one():
 	.crash_step_one()
@@ -95,18 +100,18 @@ func getPossibleWeapons(index):
 #		weapon.construct(5, "Shield", 120, 70, 72)
 #		return weapon
 	
-	if index == 7: 
-#			return Globals.getWeaponBase("Heavy Autocannon")
-		var weapon = Globals.getWeaponBase("Boss Missile")
-#			var weapon = Globals.getWeaponBase("Swarmlauncher")
-		weapon.fof = 90
-#			weapon.steerForce = 60
-#			weapon.lifetime = 6.0
-#			weapon.displaceForce = 0.2
-		weapon.vLaunch = true
-#			weapon.forcedDisabled = true
-		return weapon
-	return false
+#	if index == 7:
+##		return Globals.getWeaponBase("res://resources/Weapons/hvy_autocannon.tres")
+##		var weapon = Globals.getWeaponBase("res://resources/Weapons/hvy_autocannon.tres")
+#		var weapon = Globals.getWeaponBase("Swarmlauncher")
+#		weapon.fof = 90
+#		weapon.turn_rate_deg = 60
+#		weapon.lifetime = 6.0
+#		weapon.displaceForce = 0.2
+#		weapon.vLaunch = true
+##		weapon.forcedDisabled = true
+#		return weapon
+#	return false
 		
 	match index:
 		0:
@@ -138,7 +143,7 @@ func getPossibleWeapons(index):
 			var weapon = Globals.getWeaponBase("Boss Missile")
 #			var weapon = Globals.getWeaponBase("Swarmlauncher")
 			weapon.fof = 90
-#			weapon.steerForce = 60
+#			weapon.turn_rate_deg = 60
 #			weapon.lifetime = 6.0
 #			weapon.displaceForce = 0.2
 			weapon.vLaunch = true
@@ -185,9 +190,12 @@ func disable_missile_tubes():
 	
 func enable_missile_tubes():
 	if $Mounts/Missiles.has_node("Weapon"):
-		$Mounts/Missiles/Weapon.forcedDisabled = false
-		$Mounts/Missiles/Weapon.doEnable()
-		$Mounts/Missiles/Weapon.cooldown = 2.0
+		if $Mounts/Missiles/Weapon.forcedDisabled == true:
+			if $Mounts/Missiles/Weapon.active == false:
+				$AnimationPlayer.play("missile_tube_activation")
+				$Mounts/Missiles/Weapon.forcedDisabled = false
+				$Mounts/Missiles/Weapon.doEnable()
+				$Mounts/Missiles/Weapon.cooldown = 2.0
 
 func adjustEscalationVisuals():
 #	var raws = [1.0, 1.8, 2.1, 2.3, 2.5]
@@ -209,7 +217,7 @@ func adjustEscalationVisuals():
 		sprite.material.set_shader_param("band_width", band_width)
 			
 	if escalation == 1:
-		$AnimationPlayer.play("missile_type_activation")
+		enable_missile_tubes()
 	
 	for n in 3:
 		var explo = Globals.getExplo("wreck", get_dmg_gfx_scale())

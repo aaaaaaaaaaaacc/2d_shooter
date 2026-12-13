@@ -1,0 +1,29 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/weapon_res.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+type = 1
+display = "Dummy Weapon"
+dmgType = 0
+desc = "Dummy__Weapon"
+projSize = 0.0
+projNumber = 0
+deviation = 0
+burst = 1
+rof = 999.0
+minDmg = 0
+maxDmg = 0
+aoe = 0
+speed = 0
+lifetime = 0.0
+beamLength = 0
+beamWidth = 0
+turn_rate_deg = 0
+forPlayer = false
+linearDevi = 0.0
+burstDelay = 0.0
+displaceTimer = 0.0
+displaceForce = 0.0
+isPiercing = true

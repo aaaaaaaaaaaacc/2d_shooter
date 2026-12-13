@@ -16,9 +16,10 @@ var deviation:int
 var linearDevi:bool
 var burstDelay:float
 var texture
-var turnrate:float
 var minFireDist:int = 0
 var isFiring = false
+
+export(Resource) var weapon_data 
 
 var max_range:int = 0
 var lifetime:float
@@ -135,11 +136,33 @@ func is_in_active_burst():
 	if burst > 1 && bursting:
 		return true
 	return false
+	
+func constructWpn(data):
+	weapon_data = data
+	
+#	var props = weapon_data.get_property_list()
+#	for n in props:
+#		print(n)
+#		print(weapon_data[n])
+		
+#	func print_custom_properties(res: Resource) -> void:
+	for prop in data.get_property_list():
+		var usage: int = prop.get("usage", 0)
+		if usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			var prop_name = prop["name"]
+			var value = data.get(prop_name)
+#			print("%s = %s" % [prop_name, value])
 
-func constructWpn(props):
+			if prop_name in self:
+				self[prop_name] = value
+			
+	
+
+func xconstructWpn(props):
 	for key in props:
 		var value = props[key]
 		if key in self:
+#			on_Sight_area_entered Boskey)
 			self[key] = value
 	
 	baseProps = props
@@ -233,17 +256,17 @@ func do_fire(_target):
 #	print("do_fire")
 	if burst > 1:
 		if !bursting:
-			print("can burst, not yet bursting, init burst to: ", bursting)
+#			print("can burst, not yet bursting, init burst to: ", bursting)
 			bursting = burst
 			burstCooldown = 0.0
 			curTarget = _target
 		
 		if bursting && burstCooldown <= 0:
 			bursting -= 1
-			print("bursting now: ", bursting, ", cooldown 0")
+#			print("bursting now: ", bursting, ", cooldown 0")
 			burstCooldown = burstDelay
 			if bursting == 0:
-				print("no burst charge left")
+#				print("no burst charge left")
 				curTarget = null
 			#print("bursting -1")
 			#print("fire")

@@ -3,8 +3,6 @@ class_name Base_Level
 
 onready var player = Globals.PLAYER
 
-var ui
-
 var spawner
 var obj
 var enemies = Array()
@@ -14,22 +12,22 @@ var level_type:int
 func _ready():
 	pass
 	
-func set_level_number():
-	Globals.GAMESCREEN.cur_lvl_number = 1
-	level_type = 1
-	
 func setupLevel():
 	set_level_number()
 	set_stage_dimensions()
 	set_boundary()
 	create_background()
-	set_cam_limit()
+	init_camera_from_stage()
 	$UI.showAIUI()
 	$UI/Pause_details/MC/VBC/PC/HBC2/GFX_settings.connectResolutionChange()
 #	Globals.init_resolution()
 	Globals.PROJCONT = get_node("Projectiles")
 	
 	handleLevelStartZooming()
+	
+func set_level_number():
+	Globals.GAMESCREEN.cur_lvl_number = 1
+	level_type = 1
 	
 func set_stage_dimensions():
 	Globals.WIDTH = 8000
@@ -392,9 +390,8 @@ func placeCities():
 #			sprite.material = load("res://scenes/Shaders/Fog_Material.tres")
 
 func handleLevelStartZooming():
-	set_zoom(Vector2(2.0, 2.0))
-#	do_zoom(0.1, Globals.ZOOM.x, 3.0)
-#	do_zoom(0.1, 2.0, 0.2)	
+	Globals.set_zoom(Vector2(0.1, 0.1))
+	Globals.do_zoom(Vector2(1.5, 1.5), 1.0)
 	
 func get_class():
 	return "Stage0"
@@ -517,23 +514,11 @@ func createMainRect(baseColor:Color):
 			sprite.position.x = offsetX
 			sprite.position.y = -spriteDim.y/2
 			node.add_child(sprite)
-	
-	
-func do_zoom(startZ, endZ, time):
-	var dur = time * Globals.mod
-	Globals.ZOOM = Vector2(startZ, startZ)
-	$Refs/Zoom_Tweener.interpolate_property($CamA, "zoom",
-		Vector2(startZ, startZ), Vector2(endZ, endZ), dur,
-		Tween.TRANS_QUAD, Tween.EASE_IN_OUT)
-	$Refs/Zoom_Tweener.start()
-	
-	$Refs/Zoom_Tweener.connect("tween_all_completed", self, "set_zoom", [Vector2(endZ, endZ)])
-	
-func set_zoom(zoom: Vector2):
-	Globals.ZOOM = zoom
-	$CamA.zoom = zoom
 
-func set_cam_limit():
+func init_camera_from_stage():
+	
+	Globals.camera = $CamA
+	
 	$CamA.limit_left = -200 -1000
 	$CamA.limit_top = -200 -1000
 	$CamA.limit_top = 0
@@ -561,25 +546,10 @@ func readyPlayer():
 #	player.position = Vector2(Globals.WIDTH - 400, Globals.HEIGHT-400)
 #	player.setup_delayed_warp_in(1.0)
 	
-func positionCamera():
-	$CamA.position = player.position
-	
 func setPlayerUIConnections():
 		#print("connecting")
 		player.connect("update_player_health", get_node("UI"), "_on_update_player_health")
 		player.connect("update_player_materials", get_node("UI"), "_on_update_player_materials")
-	
-#func load_ui():
-#	return
-#	if has_node("UI"):
-#		$UI.resetMissionUI()
-#		$UI.init_pause_menu()
-#		return
-#
-#	var ui = preload("res://ui/UI.tscn").instance()
-#	add_child(ui)
-#	Globals.UI = $UI
-#	$UI.init_pause_menu()
 
 func placeClouds(amount):
 	$BG/Para_Front/Clouds_Back.modulate.a = 0.7
@@ -763,9 +733,9 @@ func _physics_process(delta):
 
 func _on_Player_mouse_entered():
 	print("m in")
-	pass # Replace with function body.
 
-func _on_resolutionChange():
-	get_tree().set_screen_stretch(SceneTree.STRETCH_MODE_2D, SceneTree.STRETCH_ASPECT_EXPAND, Globals.SCREEN)
-	Globals.UI.get_node("Place/TopleftRighter/Difficulty/Vbox/Res/b").text = str(Globals.SCREEN)
-	Globals.UI.get_node("Place/TopleftRighter/Difficulty/Vbox/Zoom/b").text = str("%.2f" % Globals.ZOOM.x)
+#func _on_resolutionChange():
+#	print("stage 0_on_resolutionChange")
+#	get_tree().set_screen_stretch(SceneTree.STRETCH_MODE_2D, SceneTree.STRETCH_ASPECT_EXPAND, Globals.SCREEN)
+#	Globals.UI.get_node("Place/TopleftRighter/Difficulty/Vbox/Res/b").text = str(Globals.SCREEN)
+#	Globals.UI.get_node("Place/TopleftRighter/Difficulty/Vbox/Zoom/b").text = str("%.2f" % Globals.ZOOM.x)

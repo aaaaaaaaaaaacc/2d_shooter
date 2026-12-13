@@ -18,21 +18,16 @@ var frame = 0
 var display = "Player"
 var active_weapon:Weapon_Base
 
-signal boost_charge_changed
 
-#var baseHealth:int
 var healthRegenTime:float
-var maxSideThrustDuration:float
-#var enginePower:int
-var friction:float
-var agility:float
-#var boostPower:int
-var boostPower:float
-var shiftDuration:float
-var shiftCooldown:float
 
-var sideThrust = false
-var sideThrustDuration:float
+var thrust_accel:float
+var max_speed:float
+var drag_coefficient:float
+var boost_accel_multiplier:float
+var boost_max_speed_multiplier:float
+var agility:float
+
 var isShifting = false
 
 var shieldRegenTime:float
@@ -44,6 +39,9 @@ var new:bool = true
 signal update_player_health
 signal update_player_materials
 signal updateShieldCooldown
+signal boost_charge_changed
+var _last_emitted_boost_int: int = -1
+var _last_emitted_boost_max: float = -1.0
 
 var thrusters =  Array()
 
@@ -52,15 +50,13 @@ var baseStats
 var mouseDown = false
 
 
-#var boost_on:float = 0.0
-const BACK_WEIGHT := 0.5
-const SIDE_WEIGHT := 0.5
 const FORWARD_WEIGHT := 1.0
-const DRAG_CO := 1.5
-const BOOST_DRAG_CO := 1.5
+const BACK_WEIGHT := 0.65
+const SIDE_WEIGHT := 0.7
 const BOOST_DRAIN_PER_SEC := 60.0
 const GROUND_SMOKE_INTERVAL := 0.1
 const GROUND_DMG_INTERVAL := 0.3
+const CAP_DRAG_STRENGTH:float = 3.5
 
 var active_item_index: int = -1
 var materials: int = 0
@@ -89,6 +85,8 @@ var _thrust_port := false
 var _thrust_starboard := false
 
 
+var DRAG_CO:float = 1.5
+var BOOST_DRAG_CO:float = 1.5
 
 
 func _ready():
@@ -101,16 +99,18 @@ func get_base_stats():
 	return {
 		"maxHealth": 30,
 		"healthRegenTime": 0.0,
-		"enginePower": 1600, #500dd
-		"friction": 0.998, # 0.014
-		"agility": 8.0,
+		"thrust_accel": 750.0,
+		"max_speed": 400.0,
+		"drag_coefficient": 0.20,
+		"agility": 10.0,
+		"boost_accel_multiplier": 1.6,
+		"boost_max_speed_multiplier": 1.35,
 		"boost_charge": 60,
 		"boost_max_charge": 60,
-		"maxSideThrustDuration": 0.20,
 		"boost_regen_time": 3.0,
-		"boostPower": 1.5,
-		"shiftDuration": 2.0,
-		"shiftCooldown": 1.0,
+		"boost_power": 1.5,
+		"shift_duration": 2.0,
+		"shift_cooldown": 1.0,
 		"shieldStats": {"maxShield": 30, "shieldRegenTime": 1.0, "shieldBreakTime": 4.0, "shieldFastCharge": 0.6, "shieldRadius": 30},
 #		"shieldStats": {"maxShield": 10, "shieldRegenTime": 10.0, "shieldBreakTime": 40.0, "shieldFastCharge": 0.6, "shieldRadius": 30},
 	}
@@ -159,48 +159,74 @@ func _unhandled_input(event: InputEvent) -> void:
 		mouseDown = true
 	elif Input.is_action_just_released("fire"):
 		mouseDown = false
-		
 	
+func _set_boost_charge(new_value: float) -> void:
+	boost_charge = clamp(new_value, 0.0, boost_max_charge)
+
+	# Must match your overlay formatting. If the label uses
+	# str(int(boost_charge)), use int(). If it uses "%.0f", use int(round(...)).
+	var charge_int := int(boost_charge)
+
+	if charge_int == _last_emitted_boost_int \
+			and is_equal_approx(boost_max_charge, _last_emitted_boost_max):
+		return
+
+	_last_emitted_boost_int = charge_int
+	_last_emitted_boost_max = boost_max_charge
+	emit_signal("boost_charge_changed", boost_charge, boost_max_charge)
+
 func process_movement(delta: float) -> void:
 	var input_vec := _poll_move_axes() if ready else Vector2.ZERO
 	handle_angular_rotation(input_vec, delta)
 	_update_thrusters(input_vec)
 	_update_side_thrust(input_vec, delta)
 	_recharge_boost(delta)
-	_tick_shift(delta)
 
 	var facing := Vector2.RIGHT.rotated(rotation)
 	var side := facing.rotated(PI * 0.5)
-	var thrust := Vector2.ZERO
 
+	# Acceleration vector (px/s^2). Weights stay as multipliers of thrust_accel.
+	var thrust_vec := Vector2.ZERO
 	if input_vec.x > 0.0:
-		thrust += facing * (enginePower * FORWARD_WEIGHT)
+		thrust_vec += facing * thrust_accel * FORWARD_WEIGHT
 	elif input_vec.x < 0.0:
-		thrust -= facing * (enginePower * BACK_WEIGHT)
-
+		thrust_vec -= facing * thrust_accel * BACK_WEIGHT
 	if input_vec.y != 0.0:
-		thrust += side * (input_vec.y * enginePower * SIDE_WEIGHT)
+		thrust_vec += side * input_vec.y * thrust_accel * SIDE_WEIGHT
 
-	var drag_co := DRAG_CO
-	var max_speed := enginePower * 0.5
-
+	var effective_max_speed := max_speed
 	if aft_boosting and input_vec.x > 0.0:
-		thrust *= boostPower
-		drag_co = BOOST_DRAG_CO
-		max_speed *= boostPower
-		var previous := boost_charge
-		boost_charge = max(0.0, boost_charge - BOOST_DRAIN_PER_SEC * delta)
-		if boost_charge != previous:
-			emit_signal("boost_charge_changed", boost_charge, boost_max_charge)
+		thrust_vec *= boost_accel_multiplier
+		effective_max_speed *= boost_max_speed_multiplier
+		_set_boost_charge(boost_charge - BOOST_DRAIN_PER_SEC * delta)
+#		var previous := boost_charge
+#		boost_charge = max(0.0, boost_charge - BOOST_DRAIN_PER_SEC * delta)
+#		if boost_charge != previous:
+#			emit_signal("boost_charge_changed", boost_charge, boost_max_charge)
 		if boost_charge <= 0.0:
 			disable_aft_boosting()
 
-	velocity += (thrust - velocity * drag_co) * delta
-	if velocity.length_squared() > max_speed * max_speed:
-		velocity = velocity.limit_length(max_speed)
+	# 1. Accelerate
+	velocity += thrust_vec * delta
+
+	# 2. Drag: exponential decay = frame-rate independent, stable at any fps.
+	#    Base drag bleeds momentum while coasting. Extra drag kicks in near
+	#    max_speed so you approach the cap asymptotically instead of hitting
+	#    a hard wall — this is what makes thrust_accel and max_speed truly
+	#    independent stats.
+	var speed:float = velocity.length()
+	var effective_drag := drag_coefficient
+	var soft_cap_start := effective_max_speed * 0.75
+	if speed > soft_cap_start and effective_max_speed > 0.0:
+		var over := (speed - soft_cap_start) / (effective_max_speed * 0.25)
+		effective_drag += CAP_DRAG_STRENGTH * over * over  # 
+
+	velocity *= exp(-effective_drag * delta)
+
+	# 3. Safety clamp only (knockback, boosts, gravity edge cases)
+	velocity = velocity.limit_length(effective_max_speed)
 
 	gravity_vec = Vector2.ZERO if input_vec.x > 0.5 else Globals.BASEGRAVITY * 2.25
-
 
 func _poll_move_axes() -> Vector2:
 	if Input.is_action_pressed("stop_move"):
@@ -214,15 +240,19 @@ func handle_angular_rotation(input_vec, delta):
 	# 1. Calculate the angle we WANT to face (toward the mouse)
 	var target_dir = global_position.direction_to(get_global_mouse_position())
 	var target_angle = target_dir.angle()
+	
+	var weight := 1.0 - exp(-agility * delta)  # always in [0, 1]
+	rotation = lerp_angle(rotation, target_angle, weight)
+	
 
 	# 2. Smoothly rotate toward that angle
 	# 'agility' acts as your rotation speed. 
 	# Values between 5.0 and 15.0 usually match that arcade feel.
 	
-	if input_vec.x > 0:
-		rotation = lerp_angle(rotation, target_angle, agility/4 * delta)
-	else:
-		rotation = lerp_angle(rotation, target_angle, agility * delta)
+#	if input_vec.x > 0:
+#		rotation = lerp_angle(rotation, target_angle, agility/4 * delta)
+#	else:
+#		rotation = lerp_angle(rotation, target_angle, agility * delta)
 		
 
 func _set_thruster(node: Node, on: bool, prev: bool) -> bool:
@@ -257,10 +287,11 @@ func _update_side_thrust(input_vec: Vector2, delta: float) -> void:
 func _recharge_boost(delta: float) -> void:
 	if not is_recharging_boost:
 		return
-	boost_charge = min(boost_max_charge, boost_charge + boost_regen_time * delta)
+#	boost_charge = min(boost_max_charge, boost_charge + boost_regen_time * delta)
+	_set_boost_charge(boost_charge + boost_regen_time * delta)
 	if boost_charge >= boost_max_charge:
 		is_recharging_boost = false
-	emit_signal("boost_charge_changed", boost_charge, boost_max_charge)
+#	emit_signal("boost_charge_changed", boost_charge, boost_max_charge)
 
 
 func _tick_shift(delta: float) -> void:
@@ -294,10 +325,10 @@ func do_init_player():
 	isPlayer = true
 	$ColNodes/Node2D.set_collision_layer_bit(6, true)
 	Globals.set_friendly(self)
-	set_base_stats()
+#	set_base_stats()
 	setMass()
-	health = baseStats.maxHealth
-	maxHealth = health
+#	health = baseStats.maxHealth
+#	maxHealth = health
 	gravity_vec = Globals.BASEGRAVITY
 	
 	update_stats()
@@ -315,7 +346,6 @@ func do_init_player():
 
 func connect_main_ui_signals():
 	connect("boost_charge_changed", mainUI, "updateBoostChargeBar")
-	#mainUI.updateBoostChargeBar()
 
 func on_exit_level():
 	for item in items:
@@ -471,7 +501,7 @@ func disableThruster(node):
 	
 func enableShifting():
 	print("enableShifting")
-	if isShifting or shiftCooldown > 0.0:
+	if isShifting or shift_cooldown > 0.0:
 		return
 	isShifting = !isShifting
 	disable_col_nodes()
@@ -486,29 +516,14 @@ func disableShifting():
 	isShifting = !isShifting
 	enableCollisionNodes()
 	$Sprites.show()
-	shiftCooldown = baseStats["shiftCooldown"]
-	shiftDuration = baseStats["shiftDuration"]
+	shift_cooldown = baseStats["shift_cooldown"]
+	shift_duration = baseStats["shift_duration"]
 
 func disableAllThrusterParticles():
 	disable_boosting()
 	for thruster in $ThrusterNodes.get_children():
 		for n in thruster.get_children():
 			n.emitting = false
-
-func enableAllThrusterParticles():
-	return
-	
-func disableSideThrusting():
-	print("disableSideThrusting")
-#	$ThrusterNodes/Port.get_node("Particle2D").process_material.scale /= 2
-#	$ThrusterNodes/Starboard.get_node("Particle2D").process_material.scale /= 2
-	sideThrust = false
-	
-func enableSideThrusting():
-	print("enableSideThrusting")
-#	$ThrusterNodes/Port.get_node("Particle2D").process_material.scale *= 2
-#	$ThrusterNodes/Starboard.get_node("Particle2D").process_material.scale *= 2
-	sideThrust = true
 	
 func is_boosting():
 	return boosting
@@ -542,18 +557,6 @@ func disable_front_boosting():
 	is_recharging_boost = true
 #	$BoostRegen.start()
 	disableThruster($ThrusterNodes/Front_Boost)
-	
-func handleMainBoostCharge(_delta):
-	if is_recharging_boost:
-		boost_charge = min(boost_max_charge, boost_charge + boost_regen_time * _delta)
-		if boost_charge >= boost_max_charge:
-			is_recharging_boost = false
-			
-	if not sideThrust:
-#		print("before: ", sideThrustDuration)
-		sideThrustDuration = min(maxSideThrustDuration, sideThrustDuration + _delta/5)
-#		print("after: ", sideThrustDuration)
-		
 
 func handleAimRectangle(_delta):
 #	print("handleAimRectangle player")
@@ -645,10 +648,10 @@ func set_armaments():
 	
 	var weapons = []
 	weapons.append(get_and_init_shield())
-	weapons.append(Globals.getWeaponBase("Autocannon"))
+	weapons.append(Globals.getWeaponBase("autocannon"))
 #	weapons.append(Globals.getWeaponBase("Laserblaster_1"))
-	weapons.append(Globals.getWeaponBase("Laserblaster_2"))
-	weapons.append(Globals.getWeaponBase("Nukelauncher"))
+#	weapons.append(Globals.getWeaponBase("Laserblaster_2"))
+#	weapons.append(Globals.getWeaponBase("Nukelauncher"))
 #	weapons.append(Globals.getWeaponBase("Player Rail"))
 	
 	for n in weapons:
@@ -728,7 +731,6 @@ func addStartingItems():
 func update_stats():
 	set_base_stats()
 	maxHealth = baseStats.maxHealth
-	sideThrustDuration = maxSideThrustDuration
 	boost_max_charge = baseStats.boost_max_charge
 	
 	for item in items:
@@ -748,7 +750,8 @@ func update_stats():
 	
 	emit_signal("update_player_health", health, maxHealth)
 	mainUI.updateBoostChargeProps()
-	mainUI.updateBoostChargeBar(boost_charge, boost_max_charge)
+	emit_signal("boost_charge_changed", boost_charge, boost_max_charge)
+#	mainUI.updateBoostChargeBar(boost_charge, boost_max_charge)
 	
 	update_shield_stats()
 	
@@ -837,23 +840,7 @@ func initSteering():
 
 func setMass():
 	mass = 20.0
-
-#func getRamDamasge():
-#	return false
-#	var ramBullet = Globals.BULLET_BLUE.instance()
-#	Globals.curScene.get_node("Refs").add_child(ramBullet)
-#	ramBullet.minDmg = 1
-#	ramBullet.maxDmg = 1
-#	ramBullet.impactForce = Vector2.ZERO
-#	return ramBullet
 	
-#func on_warp_in_done():
-#	.on_warp_in_done()
-#	print("on_warp_in_done")
-#	emit_signal("_has_warped_in")
-#	isWarping = false
-#	set_active()
-
 func kill():
 	return
 	
@@ -902,7 +889,7 @@ func getStatByName(key):
 		"enginePower": return get(key)
 		"boost_charge": return str("%.1f" % get(key))
 		"boost_max_charge": return str("%.0f" % get(key))
-		"boostPower": return str("%.1f" % get(key))
+		"boost_power": return str("%.1f" % get(key))
 		"agility": return str("%.1f" % get(key))
 		"materials": return get(key)
 	return "null"

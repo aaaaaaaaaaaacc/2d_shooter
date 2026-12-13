@@ -1,0 +1,31 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://textures/weapons/png/Mace.png" type="Texture" id=1]
+[ext_resource path="res://resources/weapon_res.gd" type="Script" id=2]
+
+[resource]
+script = ExtResource( 2 )
+type = 8
+display = "Mace"
+dmgType = 0
+texture = ExtResource( 1 )
+desc = "Melee"
+projSize = 1.0
+projNumber = 1
+deviation = 0
+burst = 1
+rof = 2.0
+minDmg = 1
+maxDmg = 1
+aoe = 0
+speed = 0
+lifetime = 0.0
+beamLength = 0
+beamWidth = 0
+turn_rate_deg = 0
+forPlayer = true
+linearDevi = 0.0
+burstDelay = 0.0
+displaceTimer = 0.0
+displaceForce = 0.0
+isPiercing = true

@@ -1,6 +1,10 @@
 extends Mission_Base
 class_name Mission_Shop
 
+const mission_time:float = 300.0
+const time_until_player_arrives:float = 1.0
+
+
 func _ready():
 	pass
 	
@@ -14,8 +18,15 @@ func set_base_props():
 	reward = 0
 	desc = "Shopping desc."
 	
+func do_setup_player_for_mission():
+	Globals.curScene.readyPlayer()
+	Globals.PLAYER.position = Vector2(Globals.WIDTH/2, Globals.HEIGHT/2)
+	Globals.PLAYER.setup_delayed_warp_in(time_until_player_arrives)
+	Globals.set_camera_to(Globals.PLAYER)
+	
 func mission_final_setup_self():
-	do_init(100)
+	do_init(mission_time)
+	do_setup_player_for_mission()
 	do_setup()
 	Globals.PLAYER.connect("_has_warped_in", self, "do_start_mission")
 	

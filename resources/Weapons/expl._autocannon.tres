@@ -1,0 +1,31 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://resources/weapon_res.gd" type="Script" id=1]
+[ext_resource path="res://textures/weapons/png/Autocannon.png" type="Texture" id=2]
+
+[resource]
+script = ExtResource( 1 )
+type = 1
+display = "Expl. Autocannon"
+dmgType = 0
+texture = ExtResource( 2 )
+desc = "Just a cannon"
+projSize = 1.0
+projNumber = 1
+deviation = 4
+burst = 1
+rof = 0.3
+minDmg = 2
+maxDmg = 3
+aoe = 15
+speed = 500
+lifetime = 2.0
+beamLength = 0
+beamWidth = 0
+turn_rate_deg = 0
+forPlayer = true
+linearDevi = 0.0
+burstDelay = 0.0
+displaceTimer = 0.0
+displaceForce = 0.0
+isPiercing = true

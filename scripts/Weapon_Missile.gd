@@ -1,26 +1,26 @@
 extends Weapon_Base
 class_name Weapon_Missile
 
-var steerForce:int
+var turn_rate_deg:int
 var displaceTimer:float
 var displaceForce:float
 	
 func getMissile(target = null):
 	var missile = Globals.MISSILE.instance()
 	missile.constructProj(self)
-	if target and missile.steerForce:
+	if target and missile.turn_rate_deg:
 		missile.setHomingTarget(target)
 		if vLaunch:
 			missile.homing = false
-			missile.homeTimer = 0.7
+			missile.homeTimer = 1.5
 #			missile.rotation = PI*-0.5 
-			missile.speed /= 3
+#			missile.speed /= 3
 	return missile
 	
 func getTorp(target = null):
 	var torp = Globals.TORP.instance()
 	torp.constructProj(self)
-	if target and torp.steerForce:
+	if target and torp.turn_rate_deg:
 		torp.setHomingTarget(target)
 		if vLaunch:
 			torp.homing = false

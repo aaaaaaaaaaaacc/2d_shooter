@@ -1,0 +1,31 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://resources/weapon_res.gd" type="Script" id=1]
+[ext_resource path="res://textures/weapons/png/Spreadcannon.png" type="Texture" id=2]
+
+[resource]
+script = ExtResource( 1 )
+type = 1
+display = "Spreadcannon"
+dmgType = 0
+texture = ExtResource( 2 )
+desc = "melee saturation"
+projSize = 1.0
+projNumber = 7
+deviation = 22
+burst = 1
+rof = 1.0
+minDmg = 3
+maxDmg = 4
+aoe = 0
+speed = 400
+lifetime = 2.0
+beamLength = 0
+beamWidth = 0
+turn_rate_deg = 0
+forPlayer = true
+linearDevi = 0.0
+burstDelay = 0.0
+displaceTimer = 0.0
+displaceForce = 0.0
+isPiercing = true

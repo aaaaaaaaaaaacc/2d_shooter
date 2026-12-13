@@ -46,7 +46,7 @@ func _physics_process(_delta):
 #	var steer = Vector2.ZERO
 #
 #	var desired = (target.position - position).normalized() * speed
-#	steer = (desired - velocity).normalized() * steerForce
+#	steer = (desired - velocity).normalized() * turn_rate_deg
 #	return steer
 
 
@@ -133,7 +133,7 @@ func getPossibleWeapons(index):
 		0:
 			weapon = Globals.getWeaponBase("Light Bomb");
 			weapon.fof = 30
-#			weapon.steerForce *= 1.5
+#			weapon.turn_rate_deg *= 1.5
 	weapon.makeInvisible()
 	return weapon
 	

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/weapon_res.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+type = 1
+display = "Light Machinegun"
+dmgType = 0
+desc = "Jeep_Burst_MG"
+projSize = 1.0
+projNumber = 1
+deviation = 2
+burst = 6
+rof = 6.0
+minDmg = 1
+maxDmg = 2
+aoe = 0
+speed = 650
+lifetime = 2.5
+beamLength = 0
+beamWidth = 0
+turn_rate_deg = 0
+forPlayer = false
+linearDevi = 0.0
+burstDelay = 0.2
+displaceTimer = 0.0
+displaceForce = 0.0
+isPiercing = true

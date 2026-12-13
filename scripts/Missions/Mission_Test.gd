@@ -4,6 +4,7 @@ class_name Mission_Test
 const mission_time:float = 300.0
 const time_until_target_arrives:float = 3.0
 const time_until_player_arrives:float = 1.0
+var enemy_position:Vector2 = Vector2.ZERO
 
 func _ready():
 	pass
@@ -19,10 +20,13 @@ func set_base_props():
 	desc = "Ambush the lightly armored supply convoy before it reaches enemy lines.\nEliminate all escorts and destroy the cargo trucks with minimal collateral damage"
 
 func do_setup_player_for_mission():
+	
+	enemy_position = Vector2(Globals.WIDTH/2, Globals.HEIGHT-400)
+
 	Globals.curScene.readyPlayer()
-	Globals.PLAYER.position = Vector2(Globals.WIDTH/2, Globals.HEIGHT-400)
-	Globals.curScene.positionCamera()
+	Globals.PLAYER.position = enemy_position + Vector2(-450, -600)
 	Globals.PLAYER.setup_delayed_warp_in(time_until_player_arrives)
+	Globals.set_camera_to(Globals.PLAYER)
 	
 func mission_final_setup_self():
 	do_init(mission_time)
@@ -58,7 +62,7 @@ func setup_attackers(unitArray):
 			var x:int = Globals.WIDTH/2
 			var y:int = Globals.HEIGHT/2
 			
-			var pos = Globals.PLAYER.global_position + Vector2(-0, -350)
+			var pos = enemy_position
 #			pos.x += 400 * (i-1)
 			
 			unit.position = pos

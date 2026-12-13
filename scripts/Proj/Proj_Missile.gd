@@ -1,7 +1,7 @@
 extends Proj_Base
 class_name Proj_Missile
 
-var steerForce:int
+var turn_rate_deg:int
 var homing:bool = false
 var homeTimer: float
 var displaceTimer:float = 0.0
@@ -24,7 +24,7 @@ func constructProj(weapon):
 	displaceForceBase = weapon.displaceForce
 	
 	speed = round(speed) * rand_range(0.9, 1.1)
-	steerForce = round(weapon.steerForce) * rand_range(0.9, 1.1)
+	turn_rate_deg = round(weapon.turn_rate_deg) * rand_range(0.9, 1.1)
 	impactForce = weapon.recoilForce * 1
 	accelLimit = speed
 	displaceTimer = displaceTimerBase
@@ -32,9 +32,10 @@ func constructProj(weapon):
 #	offset = Globals.rng.randi_range(-25, 25)
 	amplitude = 2.0
 	frequency = 0.4 + rand_range(-0.1, 0.1)
-#	speed = 0
-#	var speeeed = 350.0
 
+	if not homing:
+		$Tracer.show()
+	
 func setHomingTarget(homingTarget):
 	homing = true
 	target = homingTarget
@@ -42,38 +43,78 @@ func setHomingTarget(homingTarget):
 
 func _physics_process(delta):
 	missile_move_logic(delta)
-#	last_missile_move_logic(delta)
-	
-func missile_move_logixxc(delta):
-
-	# Calculate horizontal and vertical components based on the angle
-	var horizontal_component := cos(rotation)
-	var vertical_component := sin(rotation)
-
-	speed = lerp(speed, accelLimit, 0.03)
-	
-	position -= offset
-
-	offset.y = amplitude * sin(frequency * offset.x) * vertical_component
-	offset.x += speed * horizontal_component * delta
-#    y = amplitude * sin(frequency * x) * vertical_component
-#    x += speed * horizontal_component * delta
-	
-	position += offset
-	
-	
-func last_missile_move_logic(delta):
-#	var amplitude = 3.0
-#	var frequency = 0.6 
-#	var speeeed = 350.0
-
-	speed = lerp(speed, accelLimit, 0.02)
-	
-	var movement_vector = Vector2(cos(rotation), sin(rotation)) * speed * delta
-	position += movement_vector
-	position.y += amplitude / accelLimit * speed * sin(position.x * frequency * 2 * PI / 360)# + offset
 	
 func missile_move_logic(delta):
+	update_timers(delta)
+	var desired_angle = rotation
+
+	if homing:
+		if is_instance_valid(target) and not target.destroyed:
+			var to_target = target.position - position
+			if to_target != Vector2.ZERO:
+				desired_angle = to_target.angle()
+#	else:
+#		# Capture launch_heading after setting the spawn rotation.
+#		desired_angle = launch_heading + displaceForce
+
+	var angle_error = wrapf(desired_angle - rotation, -PI, PI)
+	var max_turn = deg2rad(turn_rate_deg) * delta
+	rotation += clamp(angle_error, -max_turn, max_turn)
+
+	velocity = Vector2.RIGHT.rotated(rotation) * speed
+	position += velocity * delta
+	
+func nano_missile_move_logic(delta):
+	update_timers(delta)
+	
+	var desired_vel = get_desired_velocity()
+	var needed_accel = (desired_vel - velocity) / delta
+	var steer = needed_accel.limit_length(turn_rate_deg)
+
+	velocity = (velocity + steer * delta).limit_length(speed)
+
+	if velocity.length_squared() > 0.001:
+		rotation = velocity.angle()
+
+	position += velocity * delta
+	
+func get_desired_velocity() -> Vector2:
+	# 1. Homing mode
+	if homing:
+		if is_instance_valid(target) and not target.destroyed:
+			return (target.position - position).normalized() * speed
+		# Target lost: keep flying forward along current heading
+		return get_forward_dir() * speed
+
+	# 2. Unguided / Swarm dispersion mode
+	# (When displaceForce == 0.0, this simply flies straight as a fixed missile)
+	return get_forward_dir().rotated(displaceForce) * speed
+	
+func get_forward_dir() -> Vector2:
+	if velocity.length_squared() > 0.001:
+		return velocity.normalized()
+	return Vector2.RIGHT.rotated(rotation)
+	
+func update_timers(delta):
+	homeTimer -= delta
+	if homeTimer < 0.0:
+		$Tracer.hide()
+		homing = true
+		accelLimit *= 2
+			
+	if displaceTimer > 0.0:
+		displaceTimer -= delta
+		if displaceTimer <= 0.0:
+			displaceForce = rand_range(displaceForceBase, displaceForceBase*2) * Globals.getRandomEntry([1, -1])
+			displaceTimer = displaceTimerBase
+		
+	
+	
+	
+	
+	
+func xmissile_move_logic(delta):
+	accel = Vector2.ZERO
 	accel += seek()
 	accel = accel.limit_length(accelLimit)
 	velocity += accel * delta
@@ -86,6 +127,7 @@ func missile_move_logic(delta):
 	if homeTimer > 0.0:
 		homeTimer -= delta
 		if homeTimer < 0.0:
+			$Tracer.hide()
 			homing = true
 			accelLimit *= 2
 			
@@ -103,7 +145,7 @@ func seek():
 			#print("target invalid, null or destroyed")
 			return steer
 		var desired = (target.position - position).normalized() * accelLimit
-		steer = (desired - velocity).normalized() * steerForce
+		steer = (desired - velocity).normalized() * turn_rate_deg
 		return steer
 #	else: return Vector2(1, 0).rotated(rotation + rand_range(-0.5, 0.5)) * speed
 	else: return Vector2(1, 0).rotated(rotation + displaceForce) * accelLimit

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/weapon_res.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+type = 1
+display = "Drone Shotgun"
+dmgType = 0
+desc = "Drone_Shotgun"
+projSize = 0.7
+projNumber = 5
+deviation = 10
+burst = 1
+rof = 4.0
+minDmg = 2
+maxDmg = 2
+aoe = 0
+speed = 550
+lifetime = 0.5
+beamLength = 0
+beamWidth = 0
+turn_rate_deg = 0
+forPlayer = false
+linearDevi = 0.0
+burstDelay = 0.0
+displaceTimer = 0.0
+displaceForce = 0.0
+isPiercing = true

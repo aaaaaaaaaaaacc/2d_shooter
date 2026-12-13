@@ -15,7 +15,12 @@ func setupLevel():
 	player.add_resources(500)
 	#spawnRewardCrates()
 	player.position = Vector2(Globals.WIDTH/2, Globals.HEIGHT*0.7)
-#	print(player.position)
+	print(player.position)
+	
+func handleLevelStartZooming():
+#	set_zoom(Vector2(2.0, 2.0))
+	Globals.set_zoom(Vector2(0.1, 0.1))
+	Globals.do_zoom(Vector2(1.0, 1.0), 3.0)
 
 func set_stage_dimensions():
 	Globals.WIDTH = Globals.SCREEN.x
@@ -113,10 +118,15 @@ func createMainRect(baseColor:Color):
 #	$BG/Parallax_Clouds/MainRectPos.add_child(rect)
 	rect.set_mouse_filter(2)
 	
-func handleLevelStartZooming():
-	do_zoom(0.1, 1, 1)
+#func handleLevelStartZooming():
+#	set_zoom(Vector2(2.0, 2.0))
+#	set_zoom(Vector2(0.1, 0.1))
+#	do_zoom(Vector2(1.0, 1.0), 2.0)
 	
-func set_cam_limit():
+func init_camera_from_stage():
+	
+	Globals.camera = $CamA
+	
 	$CamA.limit_left = -200
 	$CamA.limit_top = -200
 	$CamA.limit_right = Globals.SCREEN.x + 200
@@ -139,11 +149,12 @@ func getBoxPos(index):
 	return Vector2(x, y)
 #
 func _on_resolutionChange():
+	print("interm _on_resolutionChange")
 	
 	var oldRes = Globals.SCREEN
 	
 	._on_resolutionChange()
-	set_cam_limit()
+	init_camera_from_stage()
 	set_boundary()
 	create_background()
 	
