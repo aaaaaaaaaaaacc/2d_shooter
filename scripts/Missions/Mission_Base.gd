@@ -41,7 +41,7 @@ onready var timerLabel = missionUI.get_node("VBox/Time/timeStr")
 	
 func _ready():
 	pass
-	
+
 func _process(_delta):
 	if missionState == M_State.ACTIVE:
 		do_process(_delta)
@@ -90,9 +90,6 @@ func set_mission_difficulty():
 	
 func set_mission_reward():
 	reward = Globals.rng.randi_range(-1, 1)
-	
-func set_level_gravity():
-	Globals.BASEGRAVITY = Vector2(0, 300)
 	
 func set_mission_enemies():
 	var legal_units = []

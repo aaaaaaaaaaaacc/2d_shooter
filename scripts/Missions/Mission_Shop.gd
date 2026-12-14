@@ -4,7 +4,6 @@ class_name Mission_Shop
 const mission_time:float = 300.0
 const time_until_player_arrives:float = 1.0
 
-
 func _ready():
 	pass
 	
@@ -29,9 +28,6 @@ func mission_final_setup_self():
 	do_setup_player_for_mission()
 	do_setup()
 	Globals.PLAYER.connect("_has_warped_in", self, "do_start_mission")
-	
-func set_level_gravity():
-	Globals.BASEGRAVITY = Vector2(0, 0)
 
 func do_init(init_time):
 	maxTime = init_time

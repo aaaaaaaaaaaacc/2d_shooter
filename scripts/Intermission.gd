@@ -27,6 +27,9 @@ func set_stage_dimensions():
 	Globals.HEIGHT = Globals.SCREEN.y
 	Globals.ROADY = Globals.HEIGHT
 	Globals.MUDY = Globals.HEIGHT
+	
+func get_level_gravity():
+	return Vector2.ZERO
 
 func createRoadMud():
 	return

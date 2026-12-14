@@ -15,6 +15,7 @@ func _ready():
 func setupLevel():
 	set_level_number()
 	set_stage_dimensions()
+	init_gravity()
 	set_boundary()
 	create_background()
 	init_camera_from_stage()
@@ -24,6 +25,15 @@ func setupLevel():
 	Globals.PROJCONT = get_node("Projectiles")
 	
 	handleLevelStartZooming()
+
+func init_gravity():
+	Globals.BASEGRAVITY = get_level_gravity()
+	set_gravity_for_all()
+		
+func set_gravity_for_all():
+	for n in get_node("Enemy_Units").get_children():
+		n.gravity_vec = Globals.BASEGRAVITY
+	player.gravity_vec = Globals.BASEGRAVITY
 	
 func set_level_number():
 	Globals.GAMESCREEN.cur_lvl_number = 1
@@ -33,7 +43,10 @@ func set_stage_dimensions():
 	Globals.WIDTH = 8000
 	Globals.HEIGHT = 2000
 	Globals.MUDY = Globals.HEIGHT - 85
-	Globals.ROADY =Globals.MUDY - 10
+	Globals.ROADY = Globals.MUDY - 10
+	
+func get_level_gravity():
+	return Vector2(0, 200)
 	
 func createTestBG(): #forest bg	
 	

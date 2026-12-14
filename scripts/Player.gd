@@ -1,9 +1,9 @@
 extends Base_Unit
 class_name Player
 
-onready var mainUI = Globals.curScene.get_node("UI")
-
+#onready var mainUI = Globals.curScene.get_node("UI")
 onready var main_ui = Globals.curScene.get_node("UI")
+
 onready var mounts_a = $Mounts/A
 onready var thruster_front = $ThrusterNodes/Front
 onready var thruster_aft = $ThrusterNodes/Aft
@@ -51,8 +51,8 @@ var mouseDown = false
 
 
 const FORWARD_WEIGHT := 1.0
-const BACK_WEIGHT := 0.65
-const SIDE_WEIGHT := 0.7
+const BACK_WEIGHT := 0.70
+const SIDE_WEIGHT := 0.75
 const BOOST_DRAIN_PER_SEC := 60.0
 const GROUND_SMOKE_INTERVAL := 0.1
 const GROUND_DMG_INTERVAL := 0.3
@@ -99,9 +99,9 @@ func get_base_stats():
 	return {
 		"maxHealth": 30,
 		"healthRegenTime": 0.0,
-		"thrust_accel": 750.0,
+		"thrust_accel": 800.0,
 		"max_speed": 400.0,
-		"drag_coefficient": 0.20,
+		"drag_coefficient": 0.22,
 		"agility": 10.0,
 		"boost_accel_multiplier": 1.6,
 		"boost_max_speed_multiplier": 1.35,
@@ -225,8 +225,12 @@ func process_movement(delta: float) -> void:
 
 	# 3. Safety clamp only (knockback, boosts, gravity edge cases)
 	velocity = velocity.limit_length(effective_max_speed)
+	
+#	print(velocity)
+#	velocity += Globals.BASEGRAVITY * delta
+#	print(Globals.BASEGRAVITY)
 
-	gravity_vec = Vector2.ZERO if input_vec.x > 0.5 else Globals.BASEGRAVITY * 2.25
+#	gravity_vec = Vector2.ZERO if input_vec.x > 0.5 else Globals.BASEGRAVITY * 2.25
 
 func _poll_move_axes() -> Vector2:
 	if Input.is_action_pressed("stop_move"):
@@ -345,7 +349,7 @@ func do_init_player():
 #	addSightCollision()
 
 func connect_main_ui_signals():
-	connect("boost_charge_changed", mainUI, "updateBoostChargeBar")
+	connect("boost_charge_changed", main_ui, "updateBoostChargeBar")
 
 func on_exit_level():
 	for item in items:
@@ -526,7 +530,7 @@ func disableAllThrusterParticles():
 			n.emitting = false
 	
 func is_boosting():
-	return boosting
+	return front_boosting or aft_boosting
 	
 func is_aft_boosting():
 	return aft_boosting
@@ -592,8 +596,8 @@ func addItemToUI(item):
 	if item.type == 0: #actives
 		item.full_ui_box.get_node("Vbox").remove_child(item.UI_node)
 		item.full_ui_box.get_node("Vbox").remove_child(item.subPanel_Stats)
-		mainUI.get_node("Place/Bottomleft/ItemsActive/HB").add_child(item.UI_node)
-		mainUI.get_node("Place/BottomleftHigher").add_child(item.subPanel_Stats)
+		main_ui.get_node("Place/Bottomleft/ItemsActive/HB").add_child(item.UI_node)
+		main_ui.get_node("Place/BottomleftHigher").add_child(item.subPanel_Stats)
 		item.subPanel_Stats.hide()
 		item.full_ui_box.queue_free()
 		if active_item_index == -1:
@@ -607,15 +611,15 @@ func addItemToUI(item):
 #		item.full_ui_box.get_node("Vbox").grow_horizontal = 1
 #		item.full_ui_box.get_node("Vbox").grow_vertical = 1
 		if item.full_ui_box.is_inside_tree():
-			mainUI.get_node("LootNodes").remove_child(item.full_ui_box)
-		mainUI.get_node("Pause_details/MC/VBC/HBC/PC/VBC/HBC").add_child(item.full_ui_box)
+			main_ui.get_node("LootNodes").remove_child(item.full_ui_box)
+		main_ui.get_node("Pause_details/MC/VBC/HBC/PC/VBC/HBC").add_child(item.full_ui_box)
 		item.subPanel_Stats.show()
 	elif item.type == 2: #passives actives
 #		item.full_ui_box.get_node("Vbox").grow_horizontal = 1
 #		item.full_ui_box.get_node("Vbox").grow_vertical = 1
 		if item.full_ui_box.is_inside_tree():
-			mainUI.get_node("LootNodes").remove_child(item.full_ui_box)
-		mainUI.get_node("Pause_details/MC/VBC/HBC/PC/VBC/HBC").add_child(item.full_ui_box)
+			main_ui.get_node("LootNodes").remove_child(item.full_ui_box)
+		main_ui.get_node("Pause_details/MC/VBC/HBC/PC/VBC/HBC").add_child(item.full_ui_box)
 		item.subPanel_Stats.show()
 		
 func addWeapon(weapon, mount = $Mounts/A):
@@ -639,8 +643,8 @@ func get_and_init_shield():
 	var shield_omni = Globals.weapon_shield_omni.instance()
 	shield_omni.construct(5, "Shield", baseStats.shieldStats)
 	shield_omni.position = Vector2(-15, 0)
-	shield_omni.connect("updateShield_UI_Nodes", mainUI, "_on_updateShield_UI_Nodes")
-	shield_omni.connect("updateShieldBreakCooldown", mainUI, "_on_updateShieldBeakCooldown")
+	shield_omni.connect("updateShield_UI_Nodes", main_ui, "_on_updateShield_UI_Nodes")
+	shield_omni.connect("updateShieldBreakCooldown", main_ui, "_on_updateShieldBeakCooldown")
 	shield_omni.shieldbar = Globals.UI.get_node("Bars/Panel/VBox/CC_HealthShield/VBox/Bar_Shield")
 	return shield_omni
 	
@@ -749,9 +753,9 @@ func update_stats():
 	health = min(health, maxHealth)
 	
 	emit_signal("update_player_health", health, maxHealth)
-	mainUI.updateBoostChargeProps()
+	main_ui.updateBoostChargeProps()
 	emit_signal("boost_charge_changed", boost_charge, boost_max_charge)
-#	mainUI.updateBoostChargeBar(boost_charge, boost_max_charge)
+#	main_ui.updateBoostChargeBar(boost_charge, boost_max_charge)
 	
 	update_shield_stats()
 	

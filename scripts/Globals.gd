@@ -209,17 +209,22 @@ func _physics_process(_delta):
 			Engine.set_time_scale(1)
 #	frameCounter += 1
 	
-	if Input.is_action_just_pressed("nullGravity"):
+	if Input.is_action_just_pressed("toggle_gravity"):
 		toggle_gravity()
 #
 #	 var image = Image.new()
 #    image.load(ProjectSettings.globalize_path(filepath))
 #    return image
+
 func toggle_gravity():
-	if Globals.BASEGRAVITY != Vector2.ZERO:
-		Globals.BASEGRAVITY = Vector2.ZERO
+	print("toggle_gravity")
+	if BASEGRAVITY != Vector2.ZERO:
+		BASEGRAVITY = Vector2.ZERO
 	else:
-		Globals.handler_mission.mission_node.mission_class.logic.set_level_gravity()
+#		BASEGRAVITY = handler_mission.mission_node.mission_class.logic.get_level_gravity()
+		BASEGRAVITY = curScene.get_level_gravity()
+	
+	curScene.set_gravity_for_all()
 		
 func set_camera_to(_target:Base_Entity):
 	camera.position = _target.position

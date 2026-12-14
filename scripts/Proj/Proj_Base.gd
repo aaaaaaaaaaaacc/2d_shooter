@@ -45,7 +45,7 @@ func _ready():
 #	elif faction == 2:
 #		set_neutral()
 
-	gravity_vec = Globals.BASEGRAVITY * 1.5
+	gravity_vec = Globals.BASEGRAVITY# * 1.5
 	set_physics_process(true)
 
 func _physics_process(delta):
@@ -64,13 +64,15 @@ func constructProj(weapon):
 	speed = weapon.speed
 	minDmg = weapon.minDmg
 	maxDmg = weapon.maxDmg
-	isPiercing = weapon.isPiercing
 	aoe = weapon.aoe
 	lifetime = weapon.lifetime
 	projSize = weapon.projSize
 	projNumber =  weapon.projNumber
 	scale = Vector2(weapon.projSize, weapon.projSize)
 	impactForce = weapon.recoilForce
+	
+	if isPiercing in weapon:
+		isPiercing = isPiercing
 	
 #	lifetime *= rand_range(0.8, 1.2)
 	

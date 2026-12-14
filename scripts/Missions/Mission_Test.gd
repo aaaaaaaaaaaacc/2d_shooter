@@ -46,6 +46,7 @@ func do_start_mission():
 	handler_s.do_disable()
 	
 func do_setup():
+	return
 	var unit_group = []
 #	unit_group.append({"type": handler_s.UnitType.FIGHTER, "name": "Boss", "amount": Globals.rng.randi_range(1, 1), "target": true})
 #	unit_group.append({"type": handler_s.UnitType.FIGHTER_ADVANCED, "name": "Boss", "amount": Globals.rng.randi_range(1, 1), "target": true})
